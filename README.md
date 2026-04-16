@@ -42,8 +42,9 @@ Enrollments Table: Manages the Many-to-Many relationship between Students and Ba
 
 Users Table: Role-based storage for Admin, Trainer, and Student credentials.
 
-📁 Project Structure
-Plaintext
+### 📁 Project Structure
+
+```plaintext
 ├── backend
 │   ├── src/main/java/com/institute/system
 │   │   ├── controller
