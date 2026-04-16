@@ -1,0 +1,4 @@
+username,password,email,mobileNumber
+demo_student_1,Password@123,demo1@example.com,9876543210
+demo_student_2,Password@123,demo2@example.com,9876543211
+demo_student_3,Password@123,demo3@example.com,9876543212

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="courses.html">Manage Courses</a>
+        <a href="schedule.html">Manage Schedule</a>
+        <a href="enroll.html">Enroll Students</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+    <div class="container">
+        <h2>Welcome, Admin</h2>
+        <p>Select an option from the menu to manage the institute.</p>
+
+        <div style="margin-top: 2rem; background: #f9f9f9; padding: 1rem; border-radius: 8px;">
+            <h3>Bulk Upload Students</h3>
+            <p>Upload a CSV file with headers: <code>username, password, email, mobileNumber</code></p>
+            <input type="file" id="csvFile" accept=".csv">
+            <button onclick="uploadCsv()">Upload</button>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <h3>Registered Users</h3>
+
+            <div style="display: flex; gap: 2rem;">
+                <div style="flex: 1;">
+                    <h4>Trainers</h4>
+                    <table id="trainersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="flex: 1;">
+                    <h4>Students</h4>
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../js/api.js"></script>
+    <script>
+        checkAuth('ADMIN');
+
+        async function loadUsers() {
+            try {
+                const trainers = await api.get('/auth/users/TRAINER');
+                const tBody = document.querySelector('#trainersTable tbody');
+                tBody.innerHTML = trainers.length ? '' : '<tr><td colspan="2">No Trainers found</td></tr>';
+                trainers.forEach(user => {
+                    tBody.innerHTML += `<tr><td>${user.id}</td><td>${user.username}</td></tr>`;
+                });
+
+                const students = await api.get('/auth/users/STUDENT');
+                const sBody = document.querySelector('#studentsTable tbody');
+                sBody.innerHTML = students.length ? '' : '<tr><td colspan="2">No Students found</td></tr>';
+                students.forEach(user => {
+                    sBody.innerHTML += `<tr><td>${user.id}</td><td>${user.username}</td></tr>`;
+                });
+            } catch (e) {
+                console.error("Failed to load users", e);
+            }
+        }
+
+        loadUsers();
+
+        async function uploadCsv() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                // Determine appropriate URL - api.js usually handles JSON, so we might need fetch directly for FormData or adjust api.js
+                // Assuming api.js can't handle Multipart properly if it forces JSON headers.
+                // Let's use standard fetch for this one special case or check api.js
+
+                // Using raw fetch to ensure Multipart works
+                const token = localStorage.getItem('token');
+                const response = await fetch('http://localhost:8080/api/auth/bulk-upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Upload Successful!');
+                    loadUsers(); // Refresh list
+                } else {
+                    const txt = await response.text();
+                    alert('Upload Failed: ' + txt);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error uploading file');
+            }
+        }
+    </script>
+</body>
+
+</html>

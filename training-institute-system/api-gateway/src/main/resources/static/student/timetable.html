@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Timetable</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>My Timetable</h1>
+    </header>
+    <nav>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+    <div class="container">
+        <h2>My Dashboard</h2>
+        <div id="profileContainer"></div>
+
+        <h2>Your Weekly Schedule</h2>
+        <div id="timetableContainer"></div>
+    </div>
+    <script src="../js/api.js"></script>
+    <script>
+        checkAuth('STUDENT');
+
+        async function loadTimetable() {
+            const studentId = localStorage.getItem('userId');
+            if (!studentId) {
+                alert('User ID missing. Please login again.');
+                logout();
+                return;
+            }
+
+            const schedules = await api.get(`/timetable/student/${studentId}`);
+            const container = document.getElementById('timetableContainer');
+            container.innerHTML = '';
+
+            if (schedules.length === 0) {
+                container.innerHTML = '<p>No schedule found for your enrolled courses.</p>';
+                return;
+            }
+
+            schedules.forEach(schedule => {
+                const div = document.createElement('div');
+                div.innerHTML = `<h3>Week Starting: ${schedule.weekStartDate}</h3>`;
+
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Module</th>
+                            <th>Trainer ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${schedule.slots.map(slot => `
+                            <tr>
+                                <td>${slot.dayOfWeek}</td>
+                                <td>${slot.startTime} - ${slot.endTime}</td>
+                                <td>
+                                    <strong>${slot.moduleName}</strong>
+                                </td>
+                                <td>
+                                    <strong>${slot.trainerName}</strong>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+                div.appendChild(table);
+                container.appendChild(div);
+            });
+        }
+
+
+        async function loadProfile() {
+            const studentId = localStorage.getItem('userId');
+            try {
+                const user = await api.get(`/auth/user/${studentId}`);
+                const profileHtml = `
+                    <div class="card" style="margin-bottom: 20px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <h3>Student Profile</h3>
+                        <p><strong>ID:</strong> ${user.id}</p>
+                        <p><strong>Name:</strong> ${user.username}</p>
+                        <p><strong>Email:</strong> ${user.email}</p>
+                        <p><strong>Mobile:</strong> ${user.mobileNumber || 'N/A'}</p>
+                    </div>
+                `;
+                document.getElementById('profileContainer').innerHTML = profileHtml;
+            } catch (err) {
+                console.error("Failed to load profile", err);
+            }
+        }
+
+        loadProfile();
+        loadTimetable();
+    </script>
+</body>
+
+</html>

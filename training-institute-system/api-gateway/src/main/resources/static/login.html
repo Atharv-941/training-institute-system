@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Training Institute</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Training Institute Scheduling System</h1>
+    </header>
+    <div class="container">
+        <h2>Login</h2>
+        <div id="message" class="error"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        <p><a href="forgot_password.html">Forgot Password?</a></p>
+        <p>Don't have an account? <a href="register.html" id="registerLink">Register here</a></p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Adjust API Base URL for login script in root folder
+        // The api.js assumes it's being used inside subfolders for checkAuth usually, 
+        // but here we just use the request.
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const data = await api.post('/auth/login', { username, password });
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('userId', data.userId);
+
+                if (data.role === 'ADMIN') {
+                    window.location.href = 'admin/dashboard.html';
+                } else if (data.role === 'STUDENT') {
+                    window.location.href = 'student/timetable.html';
+                } else {
+                    alert('Unknown Role');
+                }
+            } catch (error) {
+                document.getElementById('message').innerText = 'Login Failed: ' + error.message;
+            }
+        });
+
+        // Registration Link
+        document.getElementById('registerLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'register.html';
+        });
+    </script>
+</body>
+
+</html>

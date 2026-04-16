@@ -1,0 +1,9 @@
+com\training\institute\timetable\dto\ModuleDTO.class
+com\training\institute\timetable\dto\SlotDTO.class
+com\training\institute\timetable\config\WebClientConfig.class
+com\training\institute\timetable\service\TimetableService.class
+com\training\institute\timetable\dto\EnrollmentDTO.class
+com\training\institute\timetable\dto\WeeklyScheduleDTO.class
+com\training\institute\timetable\TimetableServiceApplication.class
+com\training\institute\timetable\controller\TimetableController.class
+com\training\institute\timetable\dto\UserDTO.class

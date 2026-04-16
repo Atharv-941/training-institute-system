@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Courses</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Manage Courses</h1>
+    </header>
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="courses.html">Manage Courses</a>
+        <a href="schedule.html">Manage Schedule</a>
+        <a href="enroll.html">Enroll Students</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+    <div class="container">
+        <h3>Create Course</h3>
+        <form id="createCourseForm">
+            <input type="text" id="courseName" placeholder="Course Name" required>
+            <input type="text" id="courseDesc" placeholder="Description">
+            <input type="text" id="courseDuration" placeholder="Duration">
+            <button type="submit">Create</button>
+        </form>
+
+        <h3>Existing Courses</h3>
+        <table id="coursesTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="moduleSection" style="display:none; margin-top:2rem; border-top:1px solid #ccc; padding-top:1rem;">
+            <h3>Manage Modules for Course: <span id="selectedCourseName"></span></h3>
+            <form id="createModuleForm">
+                <input type="hidden" id="selectedCourseId">
+                <input type="text" id="moduleName" placeholder="Module Name" required>
+                <input type="text" id="moduleDesc" placeholder="Description">
+                <button type="submit">Add Module</button>
+            </form>
+            <ul id="modulesList"></ul>
+        </div>
+    </div>
+    <script src="../js/api.js"></script>
+    <script>
+        checkAuth('ADMIN');
+
+        async function loadCourses() {
+            const courses = await api.get('/courses');
+            const tbody = document.querySelector('#coursesTable tbody');
+            tbody.innerHTML = '';
+            courses.forEach(course => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${course.id}</td>
+                    <td>${course.name}</td>
+                    <td><button onclick="manageModules(${course.id}, '${course.name}')">Manage Modules</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('createCourseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('courseName').value;
+            const description = document.getElementById('courseDesc').value;
+            const duration = document.getElementById('courseDuration').value;
+            try {
+                await api.post('/courses', { name, description, duration });
+                loadCourses();
+                e.target.reset();
+                alert('Course Created Successfully');
+            } catch (err) {
+                console.error(err);
+                alert('Failed to create course: ' + err.message);
+            }
+        });
+
+        async function manageModules(courseId, courseName) {
+            document.getElementById('moduleSection').style.display = 'block';
+            document.getElementById('selectedCourseName').innerText = courseName;
+            document.getElementById('selectedCourseId').value = courseId;
+            loadModules(courseId);
+        }
+
+        async function loadModules(courseId) {
+            const modules = await api.get(`/courses/${courseId}/modules`);
+            const ul = document.getElementById('modulesList');
+            ul.innerHTML = '';
+            modules.forEach(mod => {
+                const li = document.createElement('li');
+                li.innerText = `[ID: ${mod.id}] ${mod.name} - ${mod.description || ''}`;
+                ul.appendChild(li);
+            });
+        }
+
+        document.getElementById('createModuleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const courseId = document.getElementById('selectedCourseId').value;
+            const name = document.getElementById('moduleName').value;
+            const description = document.getElementById('moduleDesc').value;
+            await api.post(`/courses/${courseId}/modules`, { name, description });
+            loadModules(courseId);
+            document.getElementById('moduleName').value = '';
+            document.getElementById('moduleDesc').value = '';
+        });
+
+        loadCourses();
+    </script>
+</body>
+
+</html>

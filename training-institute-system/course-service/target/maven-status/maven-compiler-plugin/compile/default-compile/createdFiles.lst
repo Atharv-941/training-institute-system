@@ -1,0 +1,7 @@
+com\training\institute\course\controller\CourseController.class
+com\training\institute\course\repository\CourseRepository.class
+com\training\institute\course\service\CourseService.class
+com\training\institute\course\repository\ModuleRepository.class
+com\training\institute\course\CourseServiceApplication.class
+com\training\institute\course\model\Course.class
+com\training\institute\course\model\Module.class

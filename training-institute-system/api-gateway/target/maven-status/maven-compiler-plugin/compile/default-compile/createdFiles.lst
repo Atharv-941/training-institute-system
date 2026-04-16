@@ -1,0 +1,5 @@
+com\training\institute\gateway\util\JwtUtil.class
+com\training\institute\gateway\config\RouteValidator.class
+com\training\institute\gateway\filter\AuthFilter.class
+com\training\institute\gateway\ApiGatewayApplication.class
+com\training\institute\gateway\config\CorsConfig.class

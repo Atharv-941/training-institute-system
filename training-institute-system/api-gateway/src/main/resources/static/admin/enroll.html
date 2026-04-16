@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Enroll Students</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Enroll Students</h1>
+    </header>
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="courses.html">Manage Courses</a>
+        <a href="schedule.html">Manage Schedule</a>
+        <a href="enroll.html">Enroll Students</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+    <div class="container">
+        <h3>Single Enrollment</h3>
+        <form id="singleEnrollForm">
+            <input type="number" id="studentId" placeholder="Student ID" required>
+            <select id="courseSelect" required>
+                <option value="">Select Course</option>
+            </select>
+            <button type="submit">Enroll</button>
+        </form>
+
+        <h3>Bulk Enrollment</h3>
+        <p>Enter comma-separated Student IDs</p>
+        <form id="bulkEnrollForm">
+            <textarea id="bulkStudentIds" placeholder="101, 102, 103..." required></textarea>
+            <select id="bulkCourseSelect" required>
+                <option value="">Select Course</option>
+            </select>
+            <button type="submit">Bulk Enroll</button>
+        </form>
+        <div style="margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 1rem;">
+            <h3>Available Students</h3>
+            <table id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="../js/api.js"></script>
+    <script>
+        checkAuth('ADMIN');
+
+        document.getElementById('singleEnrollForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('studentId').value;
+            const courseId = document.getElementById('courseSelect').value;
+            try {
+                await api.post('/enrollments', { studentId, courseId });
+                alert('Enrolled Successfully');
+            } catch (err) {
+                console.error(err);
+                alert('Failed to enroll: ' + err.message);
+            }
+        });
+
+        document.getElementById('bulkEnrollForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const idsStr = document.getElementById('bulkStudentIds').value;
+            const courseId = document.getElementById('bulkCourseSelect').value;
+            const studentIds = idsStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+
+            try {
+                await api.post('/enrollments/bulk', { studentIds, courseId });
+                alert('Bulk Enrolled Successfully');
+            } catch (err) {
+                console.error(err);
+                alert('Failed to bulk enroll: ' + err.message);
+            }
+        });
+
+        async function loadStudents() {
+            try {
+                const students = await api.get('/auth/users/STUDENT');
+                const sBody = document.querySelector('#studentsTable tbody');
+                sBody.innerHTML = students.length ? '' : '<tr><td colspan="2">No Students found</td></tr>';
+                students.forEach(user => {
+                    sBody.innerHTML += `<tr><td>${user.id}</td><td>${user.username}</td></tr>`;
+                });
+
+                // Load Courses for dropdowns
+                const courses = await api.get('/courses');
+                const courseSelect = document.getElementById('courseSelect');
+                const bulkCourseSelect = document.getElementById('bulkCourseSelect');
+                courses.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.innerText = c.name + " (ID: " + c.id + ")";
+                    courseSelect.appendChild(opt.cloneNode(true));
+                    bulkCourseSelect.appendChild(opt);
+                });
+
+            } catch (e) {
+                console.error("Failed to load students", e);
+            }
+        }
+        loadStudents();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,103 @@
+services:
+  # 1. API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_ENABLED=false
+      - AUTH_SERVICE_URL=http://auth-service:8081
+      - COURSE_SERVICE_URL=http://course-service:8082
+      - SCHEDULING_SERVICE_URL=http://scheduling-service:8083
+      - ENROLLMENT_SERVICE_URL=http://enrollment-service:8084
+      - TIMETABLE_SERVICE_URL=http://timetable-service:8085
+    networks:
+      - institute-network
+    depends_on:
+      - auth-service
+      - course-service
+
+  # 2. Auth Service
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      # Example: Uncomment to use MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/authdb?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+    networks:
+      - institute-network
+    depends_on:
+      - mysql-db
+
+  # 3. Course Service
+  course-service:
+    build: ./course-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - institute-network
+
+  # 4. Scheduling Service
+  scheduling-service:
+    build: ./scheduling-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - institute-network
+
+  # 5. Enrollment Service
+  enrollment-service:
+    build: ./enrollment-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - institute-network
+
+  # 6. Timetable Service
+  timetable-service:
+    build: ./timetable-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      # Override hardcoded URLs for Docker network
+      - ENROLLMENT_SERVICE_URL=http://enrollment-service:8084/api/enrollments
+      - COURSE_SERVICE_URL=http://course-service:8082/api/courses
+      - SCHEDULING_SERVICE_URL=http://scheduling-service:8083/api/schedules
+      - AUTH_SERVICE_URL=http://auth-service:8081/api/auth
+    networks:
+      - institute-network
+
+  # 7. MySQL Database
+  mysql-db:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=authdb
+    networks:
+      - institute-network
+
+  # 8. Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    networks:
+      - institute-network
+
+networks:
+  institute-network:
+    driver: bridge
